@@ -171,6 +171,39 @@ autologin-user-timeout=0
 user-session=xfce
 EOF
 
+# --- login greeter wallpaper ---------------------------------------------
+# lightdm-gtk-greeter otherwise falls back to desktop-base's active
+# theme wallpaper, which shows a big "debian 13" logo on the login
+# screen (spotted on real hardware 2026-12-20; the GRUB theme was
+# already disabled above, the greeter was missed). Install our own
+# wallpaper and pin the greeter to it: conf.d drop-in plus rewriting
+# any background= line in the main greeter conf (older greeter
+# versions only read the main file). user-background=false stops the
+# greeter from swapping in the user's desktop wallpaper.
+install -D -m 644 "$SRC/wallpaper/xmc10linux.png" \
+  /usr/share/backgrounds/xmc10linux.png
+mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+cat > /etc/lightdm/lightdm-gtk-greeter.conf.d/50-xmc10.conf <<'EOF'
+[greeter]
+background=/usr/share/backgrounds/xmc10linux.png
+user-background=false
+EOF
+if [ -f /etc/lightdm/lightdm-gtk-greeter.conf ]; then
+  if grep -q '^background=' /etc/lightdm/lightdm-gtk-greeter.conf; then
+    sed -i 's|^background=.*|background=/usr/share/backgrounds/xmc10linux.png|' \
+      /etc/lightdm/lightdm-gtk-greeter.conf
+  else
+    sed -i 's|^\[greeter\]|[greeter]\nbackground=/usr/share/backgrounds/xmc10linux.png\nuser-background=false|' \
+      /etc/lightdm/lightdm-gtk-greeter.conf
+  fi
+  grep -q '^user-background=' /etc/lightdm/lightdm-gtk-greeter.conf || \
+    sed -i 's|^background=.*|&\nuser-background=false|' \
+      /etc/lightdm/lightdm-gtk-greeter.conf
+else
+  cp /etc/lightdm/lightdm-gtk-greeter.conf.d/50-xmc10.conf \
+     /etc/lightdm/lightdm-gtk-greeter.conf
+fi
+
 # --- polkit: netdev may operate NetworkManager from GUI ------------------
 mkdir -p /etc/polkit-1/rules.d
 cat > /etc/polkit-1/rules.d/49-xmc10-network.rules <<'EOF'
