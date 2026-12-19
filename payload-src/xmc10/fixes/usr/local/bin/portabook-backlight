@@ -1,0 +1,10 @@
+#!/bin/bash
+# PortaBook XMC10 backlight via Crystal Cove PMIC (I2C bus 5, addr 0x6e, reg 0x4e = PWM duty)
+# Works under nomodeset/simpledrm where no /sys/class/backlight device exists.
+case "$1" in
+  off) sudo i2cset -f -y 5 0x6e 0x4e 0x00 ;;
+  on)  sudo i2cset -f -y 5 0x6e 0x4e 0xfc ;;
+  get) sudo i2cget -f -y 5 0x6e 0x4e ;;
+  [0-9]*) printf -v hex '0x%02x' "$1"; sudo i2cset -f -y 5 0x6e 0x4e "$hex" ;;
+  *) echo "usage: $0 off|on|get|0-255"; exit 1 ;;
+esac

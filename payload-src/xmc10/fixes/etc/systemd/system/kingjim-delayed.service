@@ -1,0 +1,10 @@
+[Unit]
+Description=Load kingjim-xmc10 after boot
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 10
+ExecStart=/sbin/modprobe kingjim_xmc10
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

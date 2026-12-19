@@ -1,0 +1,9 @@
+[Unit]
+Description=PortaBook DSI panel I2C fix (0x7e on bus 2)
+After=graphical.target
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/local/bin/portabook-panel-fix
+[Install]
+WantedBy=graphical.target

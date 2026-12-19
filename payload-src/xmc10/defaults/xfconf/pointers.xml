@@ -1,0 +1,14 @@
+<?xml version="1.1" encoding="UTF-8"?>
+
+<channel name="pointers" version="1.0">
+  <!-- Built-in pointer (I2C-HID MSFT1234:00 8566:0101; xfconf name
+       drops ':' and turns ' ' into '_'). Acceleration 1.5 instead of
+       the X default 2.0: default felt too fast on the real machine
+       (2026-12-19 user request). RightHanded must be present or
+       xfsettingsd skips restoring this device entirely. -->
+  <property name="MSFT123400_85660101" type="empty">
+    <property name="RightHanded" type="bool" value="true"/>
+    <property name="Threshold" type="int" value="4"/>
+    <property name="Acceleration" type="double" value="1.500000"/>
+  </property>
+</channel>

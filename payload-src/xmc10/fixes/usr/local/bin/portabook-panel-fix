@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# PortaBook XMC10: i915 caches the I2C bus from the first MIPI-sequence I2C
+# element (slave 0x6c -> bus 4) and then sends the panel-chip writes
+# (slave 0x7e, which lives on bus 2 / ACPI I2C3) to the wrong bus.
+# Those 5 writes (reg 0xf8) never land and the panel stays solid blue.
+# Re-issue them on the correct bus. Idempotent.
+import fcntl, os, ctypes, sys, time
+class Msg(ctypes.Structure):
+    _fields_=[('addr',ctypes.c_uint16),('flags',ctypes.c_uint16),('len',ctypes.c_uint16),('buf',ctypes.POINTER(ctypes.c_uint8))]
+class Data(ctypes.Structure):
+    _fields_=[('msgs',ctypes.POINTER(Msg)),('nmsgs',ctypes.c_uint32)]
+PAYLOADS=[bytes([0xf8,0x30,0xb2]),bytes([0xf8,0x31,0xf0]),bytes([0xf8,0x33,0xc2]),bytes([0xf8,0x40,0x80]),bytes([0xf8,0x81,0xec])]
+def apply():
+    fd=os.open('/dev/i2c-2', os.O_RDWR)
+    try:
+        for p in PAYLOADS:
+            buf=(ctypes.c_uint8*len(p))(*p)
+            msg=Msg(0x7e,0,len(p),buf)
+            fcntl.ioctl(fd, 0x0707, Data(ctypes.pointer(msg),1))
+    finally:
+        os.close(fd)
+for attempt in range(30):
+    try:
+        apply(); print('portabook-panel-fix: ok'); sys.exit(0)
+    except OSError as e:
+        print(f'portabook-panel-fix: retry {attempt}: {e}'); time.sleep(2)
+sys.exit(1)

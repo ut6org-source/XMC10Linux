@@ -1,0 +1,13 @@
+# XMC98 - PC-98 レトロメニュー風ウィンドウ装飾
+active_text_color=#000000
+inactive_text_color=#3a3d3d
+title_alignment=center
+title_horizontal_offset=0
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1
+button_offset=3
+button_spacing=3
+shadow_delta_x=2
+shadow_delta_y=2
+shadow_opacity=40
+show_app_icon=false

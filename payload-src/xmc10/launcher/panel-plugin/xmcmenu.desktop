@@ -1,0 +1,12 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=MENU
+Name[ja]=MENU
+Comment=Show/hide the MENU launcher
+Comment[ja]=MENUランチャーの表示/非表示
+Icon=view-grid-symbolic
+X-XFCE-Module=xmcmenu
+X-XFCE-Internal=false
+X-XFCE-Unique=true
+X-XFCE-API=2.0

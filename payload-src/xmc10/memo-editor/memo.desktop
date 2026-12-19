@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=メモ
+Comment=メモ用テキストエディタ
+Exec=/home/user/memo-editor/run.sh
+Icon=text-editor
+Categories=Utility;TextEditor;
+Terminal=false

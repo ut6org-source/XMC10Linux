@@ -1,0 +1,10 @@
+[Unit]
+Description=PortaBook DSI panel fix after DPMS on (xrandr --off/--auto)
+After=graphical.target
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/portabook-panel-watch
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,330 @@
+/* XMC98 GTKテーマ - PC-98時代のメニューソフトの配色
+   深緑フレーム / 灰色ボタン(凸ベベル) / 選択=明るい灰色 / 差し色オレンジ */
+@define-color xmc_teal #1f4a4c;
+@define-color xmc_teal_dark #122b2d;
+@define-color xmc_grey #838686;
+@define-color xmc_grey_light #c9cbcb;
+@define-color xmc_grey_xlight #e8e9e9;
+@define-color xmc_grey_dark #505353;
+@define-color xmc_orange #e07830;
+/* セル描画が名前付き色を引くアプリ (Thunar等) 向け */
+@define-color theme_selected_bg_color #1f4a4c;
+@define-color theme_selected_fg_color #ffffff;
+@define-color selected_bg_color #1f4a4c;
+@define-color selected_fg_color #ffffff;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #000000;
+@define-color theme_bg_color #838686;
+@define-color theme_fg_color #000000;
+
+* {
+  border-radius: 0;
+  outline-style: none;
+}
+
+window, dialog, .background {
+  background-color: @xmc_grey;
+  color: #000000;
+}
+
+headerbar, .titlebar {
+  background-color: @xmc_grey_light;
+  color: #000000;
+  border-bottom: 2px solid @xmc_teal_dark;
+  box-shadow: inset 0 1px @xmc_grey_xlight;
+  padding: 4px 6px;
+}
+
+button {
+  background-color: @xmc_grey;
+  background-image: none;
+  color: #000000;
+  border: 2px solid;
+  border-top-color: @xmc_grey_xlight;
+  border-left-color: @xmc_grey_xlight;
+  border-bottom-color: @xmc_grey_dark;
+  border-right-color: @xmc_grey_dark;
+  padding: 4px 12px;
+  box-shadow: none;
+}
+button:hover { background-color: @xmc_grey_light; }
+button:active, button:checked {
+  background-color: @xmc_grey_light;
+  border-top-color: @xmc_grey_dark;
+  border-left-color: @xmc_grey_dark;
+  border-bottom-color: @xmc_grey_xlight;
+  border-right-color: @xmc_grey_xlight;
+}
+button:disabled { color: @xmc_grey_dark; }
+
+entry, textview, treeview, list, .view {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid;
+  border-top-color: @xmc_grey_dark;
+  border-left-color: @xmc_grey_dark;
+  border-bottom-color: @xmc_grey_xlight;
+  border-right-color: @xmc_grey_xlight;
+}
+entry { padding: 4px 6px; }
+
+*:selected, selection, treeview:selected, row:selected {
+  background-color: @xmc_teal;
+  color: #ffffff;
+}
+
+/* メニューは合成OFFでも読めるよう不透明色を明示する (透過禁止) */
+menu, .menu, popover, tooltip, .csd menu, .csd .menu {
+  background-color: #c9cbcb;
+  background-image: none;
+  color: #000000;
+  border: 2px solid;
+  border-top-color: #e8e9e9;
+  border-left-color: #e8e9e9;
+  border-bottom-color: #505353;
+  border-right-color: #505353;
+  box-shadow: none;
+}
+menuitem, .menuitem {
+  background-color: #c9cbcb;
+  background-image: none;
+  color: #000000;
+  padding: 3px 8px;
+}
+menuitem label, .menuitem label { background-color: #c9cbcb; background-image: none; color: #000000; }
+menuitem:hover, .menuitem:hover,
+menuitem:hover label, .menuitem:hover label {
+  background-color: #1f4a4c;
+  color: #ffffff;
+}
+/* *:selected がラベルに効いて全項目が選択色になるのを防ぐ */
+menuitem:not(:hover), .menuitem:not(:hover),
+menuitem:not(:hover) label, .menuitem:not(:hover) label,
+menuitem label:selected, .menuitem label:selected {
+  background-color: #c9cbcb;
+  background-image: none;
+  color: #000000;
+}
+menuitem:disabled, .menuitem:disabled,
+menuitem:disabled label, .menuitem:disabled label { color: #505353; }
+
+/* サブメニューがある項目の右向き矢印 */
+menuitem arrow, .menuitem arrow {
+  min-width: 12px;
+  min-height: 12px;
+  margin-left: 12px;
+  background-color: transparent;
+  background-image: none;
+  color: #000000;
+  -gtk-icon-source: -gtk-recolor(url("assets/arrow-right-symbolic.svg"));
+}
+menuitem arrow:dir(rtl), .menuitem arrow:dir(rtl) {
+  -gtk-icon-transform: scale(-1, 1);
+}
+menuitem:hover arrow, .menuitem:hover arrow {
+  background-color: transparent;
+  color: #ffffff;
+}
+menuitem:disabled arrow, .menuitem:disabled arrow {
+  background-color: transparent;
+  color: #505353;
+}
+
+notebook > header {
+  background-color: @xmc_teal;
+  border: none;
+}
+notebook > header tab {
+  background-color: @xmc_grey;
+  color: #000000;
+  border: 2px solid;
+  border-top-color: @xmc_grey_xlight;
+  border-left-color: @xmc_grey_xlight;
+  border-bottom-color: @xmc_grey_dark;
+  border-right-color: @xmc_grey_dark;
+  padding: 3px 14px;
+  margin: 2px 1px 0 1px;
+}
+notebook > header tab:checked { background-color: @xmc_grey_light; }
+notebook > stack {
+  background-color: @xmc_grey;
+  border: 2px solid @xmc_teal_dark;
+}
+
+scrollbar { background-color: @xmc_grey; border: none; }
+scrollbar slider {
+  background-color: @xmc_grey_light;
+  border: 2px solid;
+  border-top-color: @xmc_grey_xlight;
+  border-left-color: @xmc_grey_xlight;
+  border-bottom-color: @xmc_grey_dark;
+  border-right-color: @xmc_grey_dark;
+  min-width: 14px;
+  min-height: 14px;
+}
+scrollbar button {
+  background-color: @xmc_grey;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+}
+
+progressbar trough, scale trough {
+  background-color: #ffffff;
+  border: 2px solid;
+  border-top-color: @xmc_grey_dark;
+  border-left-color: @xmc_grey_dark;
+  border-bottom-color: @xmc_grey_xlight;
+  border-right-color: @xmc_grey_xlight;
+}
+progressbar progress, scale highlight { background-color: @xmc_teal; }
+scale slider {
+  background-color: @xmc_grey;
+  border: 2px solid;
+  border-top-color: @xmc_grey_xlight;
+  border-left-color: @xmc_grey_xlight;
+  border-bottom-color: @xmc_grey_dark;
+  border-right-color: @xmc_grey_dark;
+}
+
+check, radio {
+  background-color: #ffffff;
+  color: #ffffff;
+  border: 2px solid @xmc_teal_dark;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 1px;
+  margin: 2px 6px 2px 2px;
+  -gtk-icon-source: none;
+  -gtk-icon-transform: scale(1);
+}
+radio { border-radius: 50%; }
+check:hover, radio:hover { border-color: @xmc_orange; }
+check:checked {
+  background-color: @xmc_teal;
+  color: #ffffff;
+  -gtk-icon-source: -gtk-recolor(url("assets/check-symbolic.svg"));
+}
+radio:checked {
+  background-color: @xmc_teal;
+  color: #ffffff;
+  -gtk-icon-source: -gtk-recolor(url("assets/radio-symbolic.svg"));
+}
+check:indeterminate, radio:indeterminate {
+  background-color: @xmc_grey_dark;
+  color: #ffffff;
+  -gtk-icon-source: -gtk-recolor(url("assets/dash-symbolic.svg"));
+}
+check:disabled, radio:disabled {
+  background-color: @xmc_grey_light;
+  border-color: @xmc_grey_dark;
+  color: @xmc_grey_dark;
+}
+menuitem check, menuitem radio, .menuitem check, .menuitem radio {
+  min-width: 16px;
+  min-height: 16px;
+}
+
+separator { background-color: @xmc_grey_dark; min-height: 2px; min-width: 2px; }
+
+.xfce4-panel {
+  background-color: @xmc_teal;
+  color: #ffffff;
+  border-top: 2px solid @xmc_teal_dark;
+}
+.xfce4-panel button {
+  background-color: @xmc_grey;
+  color: #000000;
+}
+.xfce4-panel button:checked { background-color: @xmc_orange; }
+
+decoration {
+  border: 2px solid @xmc_teal_dark;
+  box-shadow: none;
+}
+
+/* トグルスイッチ: ON/OFFを一目で (合成OFF前提の不透明色) */
+switch {
+  background-color: #505353;
+  background-image: url("assets/switch-off.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 44px 24px;
+  color: transparent;
+  border: 2px solid;
+  border-top-color: #122b2d;
+  border-left-color: #122b2d;
+  border-bottom-color: #e8e9e9;
+  border-right-color: #e8e9e9;
+  min-width: 40px;
+  min-height: 24px;
+  padding: 0;
+  box-shadow: none;
+}
+switch:checked {
+  background-color: #1f4a4c;
+  background-image: url("assets/switch-on.svg");
+  color: transparent;
+}
+switch slider {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  min-width: 4px;
+  min-height: 4px;
+  box-shadow: none;
+}
+switch:checked slider {
+  background-color: transparent;
+  border: none;
+}
+switch:hover { border-top-color: #e07830; border-left-color: #e07830; }
+switch:disabled { background-color: #838686; color: #c9cbcb; }
+switch:disabled slider { background-color: transparent; }
+
+/* アイコンビュー (Thunar等): ファイル名ラベルに凹ベベル枠を付けない。
+   ラベル描画用コンテキストが entry/.view の凹枠を拾うため、
+   ビュー内のセル/ラベルでは枠と影を消し、選択時だけ深緑+白文字にする */
+iconview cell, iconview .cell, iconview label, iconview entry,
+.view cell, .view .cell, .view label, .view entry,
+iconview .view, iconview .entry, iconview text, .view text {
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: #000000;
+}
+iconview cell:selected, iconview .cell:selected, iconview label:selected,
+.view cell:selected, .view .cell:selected, .view label:selected,
+iconview .view:selected, iconview .entry:selected, iconview text:selected, .view text:selected {
+  border: none;
+  box-shadow: none;
+  background-color: @xmc_teal;
+  color: #ffffff;
+}
+/* ビュー内のチェック/ラジオと名前変更入力欄は枠を残す */
+.view check, .view radio, iconview check, iconview radio {
+  border: 2px solid @xmc_teal_dark;
+  background-color: #ffffff;
+}
+.view check:checked, .view radio:checked,
+iconview check:checked, iconview radio:checked {
+  background-color: @xmc_teal;
+}
+iconview entry:focus, treeview entry:focus, .view entry:focus {
+  background-color: #ffffff;
+  border: 2px solid @xmc_teal_dark;
+}
+
+/* Thunar選択ラベル: 選択時は深緑背景+白文字を確実に。
+   ビュー自体の :selected はセル描画が背景色を引く経路向けで、
+   通常状態のビュー全体には効かない */
+iconview:selected, iconview.view:selected, .view:selected,
+iconview cell:selected:focus, .view cell:selected:focus,
+iconview label:selected:focus, .view label:selected:focus,
+iconview text:selected:focus, .view text:selected:focus,
+.view:selected:focus, iconview.view:selected:focus {
+  background-color: @xmc_teal;
+  background-image: none;
+  color: #ffffff;
+}

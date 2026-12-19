@@ -1,0 +1,152 @@
+{
+  "title": "M E N U",
+  "pages": [
+    [
+      {
+        "label": "メモ",
+        "command": "/home/user/memo-editor/run.sh"
+      },
+      {
+        "label": "Webブラウザ",
+        "command": "firefox"
+      },
+      {
+        "label": "ファイル (Thunar)",
+        "command": "thunar"
+      },
+      {
+        "label": "ターミナル",
+        "command": "xfce4-terminal"
+      },
+      {
+        "label": "エディタ",
+        "command": "mousepad"
+      },
+      {
+        "label": "設定マネージャー",
+        "command": "xfce4-settings-manager"
+      },
+      {
+        "label": "タスクマネージャー",
+        "command": "xfce4-taskmanager"
+      },
+      {
+        "label": "電卓",
+        "command": "gnome-calculator || galculator || xcalc"
+      }
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "system": [
+    {
+      "label": "ファイル",
+      "command": "thunar"
+    },
+    {
+      "label": "エディタ",
+      "command": "mousepad"
+    },
+    {
+      "label": "環境設定",
+      "command": "xfce4-settings-manager"
+    },
+    {
+      "label": "画面設定",
+      "command": "xfce4-display-settings"
+    },
+    {
+      "label": "ネットワーク",
+      "command": "nm-connection-editor"
+    },
+    {
+      "label": "音量",
+      "command": "pavucontrol"
+    },
+    {
+      "label": "電源管理",
+      "command": "xfce4-power-manager-settings"
+    },
+    {
+      "label": "ソフトウェア",
+      "command": "gnome-software || synaptic-pkexec"
+    },
+    {
+      "label": "再起動",
+      "command": "systemctl reboot"
+    },
+    {
+      "label": "シャットダウン",
+      "command": "systemctl poweroff"
+    },
+    {
+      "label": "ログアウト",
+      "command": "xfce4-session-logout"
+    },
+    {
+      "label": "メニュー終了",
+      "command": "__quit__"
+    },
+    {
+      "label": "時計設定",
+      "command": "__clock__"
+    },
+    {
+      "label": "項目編集",
+      "command": "__edit__"
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    },
+    {
+      "label": "",
+      "command": ""
+    }
+  ],
+  "clock": {
+    "style": "analog+digital",
+    "hour24": true,
+    "seconds": true,
+    "date": true
+  }
+}
