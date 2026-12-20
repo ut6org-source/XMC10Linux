@@ -3,7 +3,7 @@
 キングジム PORTABOOK (XMC10) 専用 Linux「XMC10Linux」の公開版ISOです。
 
 - ファイル: `xmc10linux.iso`（2,055,864,320 bytes）
-- SHA-256: `3dd1c275fbd7963be6962c7a1992b675bbed454f28f414d090181f0ac90299f3`
+- SHA-256: `b2e4ccda44af9096687ac86454af1d9f540d43baa09f796074cad97812bbd46d`
 - インストール: 手動のみ、オフライン完結（ネットワーク不要）
 - 実機テスト: v1.0.0 ISOは2026-12-19に内蔵キーボードだけで
   インストール完走・起動確認済み
@@ -17,7 +17,9 @@
 - パネルの MENU ボタン: ランチャーが他アプリの背面にある時に
   押すと隠れてしまっていたのを修正。背面なら前面化して
   アクティブにし、最前面の時だけ隠す。
-- モニタ明るさ調整が効かなかったのを修正（acpi_backlight=native
+- モニタ明るさ調整が効かなかったのを修正（真因は pkexec 不在で
+  xfpm の backlight helper が起動できなかったこと。pkexec を追加。
+  あわせて acpi_backlight=native
   で intel_backlight に固定、brightness への video グループ
   書込権限 udev ルール、xfpm backlight helper の polkit 許可、
   明るさキー処理を有効化）。
