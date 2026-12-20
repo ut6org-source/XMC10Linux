@@ -77,9 +77,9 @@ for k in /lib/modules/*/; do
 done
 
 # --- GRUB: C-state freeze fix + i915, no nomodeset, boot log visible ----
-sed -i 's|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT="intel_idle.max_cstate=1 i915.enable_psr=0 i915.enable_fbc=0"|' /etc/default/grub
+sed -i 's|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT="intel_idle.max_cstate=1 i915.enable_psr=0 i915.enable_fbc=0 acpi_backlight=native"|' /etc/default/grub
 grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub || \
-  echo 'GRUB_CMDLINE_LINUX_DEFAULT="intel_idle.max_cstate=1 i915.enable_psr=0 i915.enable_fbc=0"' >> /etc/default/grub
+  echo 'GRUB_CMDLINE_LINUX_DEFAULT="intel_idle.max_cstate=1 i915.enable_psr=0 i915.enable_fbc=0 acpi_backlight=native"' >> /etc/default/grub
 # --- rebrand: derivative must not call itself Debian (trademark audit
 # 2026-12-19). GRUB distributor, os-release and dpkg vendor become
 # XMC10Linux; Parent/ID_LIKE keep the factual Debian relationship.
@@ -215,6 +215,37 @@ polkit.addRule(function(action, subject) {
 });
 EOF
 usermod -aG netdev,bluetooth,audio,video,plugdev,dip "$TARGET_USER" || true
+
+# --- backlight / brightness adjustment -----------------------------------
+# Monitor brightness adjustment did not work on real hardware
+# (2026-12-20). intel_backlight itself works (brightness 0..max
+# verified 2026-12-16), so the failure is in the path from
+# xfce4-power-manager to sysfs. Cover every link in that chain:
+# (a) acpi_backlight=native in the GRUB cmdline above, so no
+#     acpi_video0 device shadows intel_backlight and the xfpm
+#     helper cannot pick the wrong (dead) device;
+# (b) udev rule giving the video group write access to the
+#     brightness attribute (sysfs attrs are root:root 0644 and
+#     udev GROUP=/MODE= do not apply, hence RUN chgrp/chmod);
+# (c) polkit rule allowing the xfpm backlight helper for the
+#     video group even if logind does not mark the session active
+#     (the shipped policy is allow_active=yes, allow_inactive=no,
+#     so an inactive-seeming autologin session would silently
+#     fail with no auth dialog). The user is in video (above).
+# portabook-backlight (Crystal Cove PMIC direct) stays as a spare;
+# it bypasses intel_backlight and is not used by xfpm.
+mkdir -p /etc/udev/rules.d
+cat > /etc/udev/rules.d/90-xmc10-backlight.rules <<'EOF'
+SUBSYSTEM=="backlight", ACTION=="add", KERNEL=="intel_backlight", RUN+="/usr/bin/chgrp video /sys/class/backlight/intel_backlight/brightness", RUN+="/usr/bin/chmod g+w /sys/class/backlight/intel_backlight/brightness"
+EOF
+cat > /etc/polkit-1/rules.d/49-xmc10-backlight.rules <<'EOF'
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.xfce.power.backlight-helper" &&
+        subject.isInGroup("video")) {
+        return polkit.Result.YES;
+    }
+});
+EOF
 
 # --- theme / launcher / memo editor --------------------------------------
 mkdir -p /usr/share/themes "$USER_HOME/.themes"

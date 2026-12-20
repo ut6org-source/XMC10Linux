@@ -591,21 +591,85 @@ class App(tk.Tk):
             self.toggle_visible()
         self.after(100, self._poll_toggle)
 
+    def _is_frontmost(self):
+        """ランチャーが通常ウィンドウの中で最前面かどうか。
+
+        パネル(MENU)クリックではパネル側にフォーカスが移ることが
+        あるため、アクティブ判定にフォーカスは使わず、Xの
+        スタッキング順で見る。自分より上に、表示中の通常/ダイアログ
+        ウィンドウ(パネル等のDOCKやデスクトップは除く)があれば
+        背面とみなす。判定できなければ True (従来のトグル動作)。
+        """
+        try:
+            x, dpy = self._x11()
+            root = x.XDefaultRootWindow(ctypes.c_void_p(dpy))
+            rroot = ctypes.c_ulong()
+            parent = ctypes.c_ulong()
+            children = ctypes.POINTER(ctypes.c_ulong)()
+            n = ctypes.c_uint()
+            if not x.XQueryTree(ctypes.c_void_p(dpy),
+                                ctypes.c_ulong(root),
+                                ctypes.byref(rroot),
+                                ctypes.byref(parent),
+                                ctypes.byref(children),
+                                ctypes.byref(n)):
+                return True
+            stack = [children[i] for i in range(n.value)]
+            x.XFree(children)
+            mine = self._client_id()
+            if mine not in stack:
+                return True
+            above = stack[stack.index(mine) + 1:]
+            for wid in above:
+                try:
+                    out = subprocess.run(
+                        ["xprop", "-id", str(wid),
+                         "_NET_WM_WINDOW_TYPE", "WM_STATE"],
+                        capture_output=True, text=True,
+                        timeout=2).stdout
+                except Exception:
+                    continue
+                if "DOCK" in out or "DESKTOP" in out:
+                    continue  # パネル/デスクトップは数えない
+                if "IconicState" in out or "WithdrawnState" in out:
+                    continue  # 最小化/非表示は数えない
+                if "_NET_WM_WINDOW_TYPE" in out or "WM_STATE" in out:
+                    return False  # 上に通常ウィンドウがある=背面
+            return True
+        except Exception:
+            return True
+
+    def _bring_front(self):
+        self.lift()
+        self.focus_force()
+        for win in (self._editor, self._clock_win, self._holiday_win):
+            if win is not None:
+                try:
+                    win.lift()
+                    win.focus_force()
+                except Exception:
+                    pass
+
     def toggle_visible(self):
-        """パネルボタン用: 表示中なら隠し、非表示なら前面に出す。"""
+        """パネルボタン用: 非表示/背面なら前面化、最前面なら隠す。
+
+        表示中でも他アプリの背面にある時は、隠すのではなく
+        前面に出してアクティブ化する (2026-12-20 ユーザー指摘)。
+        """
         if self._hidden:
             self._hidden = False
             self.deiconify()
             if self._maximized and not self._fullscreen:
                 self._place_workarea()
-            self.lift()
-            self.focus_force()
+            self._bring_front()
             # 再表示で一覧除外が外れることがあるので付け直す
             self.after(300, self._restore_normal_type)
         elif self._editor or self._clock_win or self._holiday_win:
             # 編集系サブウィンドウ表示中は隠さず前面に出すだけ
-            self.lift()
-            self.focus_force()
+            self._bring_front()
+        elif not self._is_frontmost():
+            # 背面にある: 隠さず前面化してアクティブにする
+            self._bring_front()
         else:
             self._hidden = True
             self.withdraw()
