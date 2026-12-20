@@ -595,45 +595,40 @@ class App(tk.Tk):
         """ランチャーが通常ウィンドウの中で最前面かどうか。
 
         パネル(MENU)クリックではパネル側にフォーカスが移ることが
-        あるため、アクティブ判定にフォーカスは使わず、Xの
-        スタッキング順で見る。自分より上に、表示中の通常/ダイアログ
-        ウィンドウ(パネル等のDOCKやデスクトップは除く)があれば
-        背面とみなす。判定できなければ True (従来のトグル動作)。
+        あるため、アクティブ判定にフォーカスは使わず、WMの
+        スタッキング順 (_NET_CLIENT_LIST_STACKING) で見る。
+        ルートの子ウィンドウはWMフレームでクライアントIDと
+        一致しないため、そちらは使わない (実機で確認)。
+        自分より上に、表示中の通常/ダイアログウィンドウ
+        (パネル等のDOCKやデスクトップは除く)があれば背面と
+        みなす。判定できなければ True (従来のトグル動作)。
         """
         try:
-            x, dpy = self._x11()
-            root = x.XDefaultRootWindow(ctypes.c_void_p(dpy))
-            rroot = ctypes.c_ulong()
-            parent = ctypes.c_ulong()
-            children = ctypes.POINTER(ctypes.c_ulong)()
-            n = ctypes.c_uint()
-            if not x.XQueryTree(ctypes.c_void_p(dpy),
-                                ctypes.c_ulong(root),
-                                ctypes.byref(rroot),
-                                ctypes.byref(parent),
-                                ctypes.byref(children),
-                                ctypes.byref(n)):
-                return True
-            stack = [children[i] for i in range(n.value)]
-            x.XFree(children)
+            out = subprocess.run(
+                ["xprop", "-root", "_NET_CLIENT_LIST_STACKING"],
+                capture_output=True, text=True, timeout=2).stdout
+            stack = [int(v, 16)
+                     for v in re.findall(r"0x[0-9a-fA-F]+", out)]
             mine = self._client_id()
             if mine not in stack:
                 return True
-            above = stack[stack.index(mine) + 1:]
-            for wid in above:
+            for wid in stack[stack.index(mine) + 1:]:
                 try:
-                    out = subprocess.run(
+                    info = subprocess.run(
                         ["xprop", "-id", str(wid),
                          "_NET_WM_WINDOW_TYPE", "WM_STATE"],
                         capture_output=True, text=True,
                         timeout=2).stdout
                 except Exception:
                     continue
-                if "DOCK" in out or "DESKTOP" in out:
-                    continue  # パネル/デスクトップは数えない
-                if "IconicState" in out or "WithdrawnState" in out:
+                if "IconicState" in info or "WithdrawnState" in info:
                     continue  # 最小化/非表示は数えない
-                if "_NET_WM_WINDOW_TYPE" in out or "WM_STATE" in out:
+                # 通常/ダイアログだけ数える (パネル=DOCK、
+                # デスクトップ、通知や入力候補等の一時ウィンドウは
+                # 数えない。実機で一時ウィンドウが上に居て
+                # 最前面なのに空振りした)
+                if ("_NET_WM_WINDOW_TYPE_NORMAL" in info or
+                        "_NET_WM_WINDOW_TYPE_DIALOG" in info):
                     return False  # 上に通常ウィンドウがある=背面
             return True
         except Exception:

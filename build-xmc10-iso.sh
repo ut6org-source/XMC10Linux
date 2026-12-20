@@ -342,7 +342,7 @@ exit 0
 EOF
 chmod 755 overlay/usr/bin/hw-detect
 
-PKGS="xfce4 xfce4-goodies lightdm xserver-xorg dbus-x11 network-manager network-manager-gnome wpasupplicant pipewire pipewire-pulse wireplumber alsa-utils pulseaudio-utils alsa-ucm-conf firmware-intel-sound firmware-sof-signed fcitx5 fcitx5-mozc fcitx5-frontend-gtk3 firefox-esr fonts-noto-cjk bluez blueman python3-tk python3-gi gir1.2-gtk-3.0 dkms build-essential linux-headers-amd64 i2c-tools zram-tools sudo openssh-server pavucontrol gnome-calculator xfce4-pulseaudio-plugin"
+PKGS="xfce4 xfce4-goodies lightdm xserver-xorg dbus-x11 network-manager network-manager-gnome wpasupplicant pipewire pipewire-pulse wireplumber alsa-utils pulseaudio-utils alsa-ucm-conf firmware-intel-sound firmware-sof-signed fcitx5 fcitx5-mozc fcitx5-frontend-gtk3 firefox-esr fonts-noto-cjk bluez blueman python3-tk python3-gi gir1.2-gtk-3.0 dkms build-essential linux-headers-amd64 i2c-tools zram-tools sudo openssh-server pavucontrol gnome-calculator xfce4-pulseaudio-plugin pkexec"
 
 make_preseed() { # $1=outfile $2=manual|auto
 # Manual entry starts with blank full-name/username/password fields

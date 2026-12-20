@@ -17,7 +17,7 @@ echo "== XMC10Linux setup user=$TARGET_USER home=$USER_HOME src=$SRC"
 # kernel once online) + 6.12 headers for DKMS all come from
 # /opt/xmc10-pool, copied from the ISO by late_command. Pool is
 # deleted after install to save eMMC space.
-PKGS="xfce4 xfce4-goodies lightdm xserver-xorg dbus-x11 network-manager network-manager-gnome wpasupplicant pipewire pipewire-pulse wireplumber alsa-utils pulseaudio-utils alsa-ucm-conf firmware-intel-sound firmware-sof-signed firmware-realtek fcitx5 fcitx5-mozc fcitx5-frontend-gtk3 firefox-esr fonts-noto-cjk bluez blueman python3-tk python3-gi gir1.2-gtk-3.0 dkms build-essential i2c-tools zram-tools sudo openssh-server pavucontrol gnome-calculator xfce4-pulseaudio-plugin"
+PKGS="xfce4 xfce4-goodies lightdm xserver-xorg dbus-x11 network-manager network-manager-gnome wpasupplicant pipewire pipewire-pulse wireplumber alsa-utils pulseaudio-utils alsa-ucm-conf firmware-intel-sound firmware-sof-signed firmware-realtek fcitx5 fcitx5-mozc fcitx5-frontend-gtk3 firefox-esr fonts-noto-cjk bluez blueman python3-tk python3-gi gir1.2-gtk-3.0 dkms build-essential i2c-tools zram-tools sudo openssh-server pavucontrol gnome-calculator xfce4-pulseaudio-plugin pkexec"
 mkdir -p /etc/apt/preferences.d /etc/apt/sources.list.d
 cat > /etc/apt/preferences.d/backports-kernel.pref <<'EOF'
 Package: /^linux-(image|headers|kbuild|compiler)-.*/
@@ -218,9 +218,13 @@ usermod -aG netdev,bluetooth,audio,video,plugdev,dip "$TARGET_USER" || true
 
 # --- backlight / brightness adjustment -----------------------------------
 # Monitor brightness adjustment did not work on real hardware
-# (2026-12-20). intel_backlight itself works (brightness 0..max
-# verified 2026-12-16), so the failure is in the path from
-# xfce4-power-manager to sysfs. Cover every link in that chain:
+# (2026-12-20). Root cause found on the real machine: pkexec was
+# not installed (Debian trixie splits it out of policykit-1;
+# nothing in PKGS depended on it), so xfce4-power-manager could
+# not run xfpm-power-backlight-helper at all. pkexec is now in
+# PKGS. intel_backlight itself works (max 100, logind
+# SetBrightness verified 99->50->99 on the real machine).
+# Belt and braces for the rest of the chain:
 # (a) acpi_backlight=native in the GRUB cmdline above, so no
 #     acpi_video0 device shadows intel_backlight and the xfpm
 #     helper cannot pick the wrong (dead) device;
